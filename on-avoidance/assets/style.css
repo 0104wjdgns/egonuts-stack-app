@@ -430,65 +430,100 @@ body.mid {
    5. 이름 · 봉인된 편지 · 카드 덱
    ============================================================ */
 .to-label { margin-top: 34px; }
-/* 완료: 크림에서 아래로 갈수록 새벽 살구 */
+/* 마무리(이름 · 봉인 · 카드 덱): 그날의 메인 컬러 한 색 (app.js paintMain) — 인증샷 화면과 같은 결.
+   아래에서 서브색이 아주 옅게 번지고, 종이 결 노이즈를 얹는다. 글자색은 body.dark가 정한다. */
 body.is-done {
-  background: linear-gradient(180deg, #f6f0e6 0%, #f4e8dc 30%, #efd6c5 60%, #e9bba3 84%, #e3a587 100%) fixed;
-  background-color: #f6f0e6;
-  --ink: #2b2620; --ink-soft: rgba(43, 38, 32, 0.82); --ink-faint: rgba(43, 38, 32, 0.74); --line: rgba(43, 38, 32, 0.2);
-  --strong: #94492c; --strong-soft: rgba(148, 73, 44, 0.55); --point: #e3a587; --on-strong: #f6f0e6;
+  background:
+    radial-gradient(120% 60% at 50% 112%, color-mix(in srgb, var(--tone-point, #e3a587) 22%, transparent) 0%, transparent 62%) fixed,
+    var(--sky);
+}
+body.is-done::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* 봉투 (지침 §15) — 색은 크림에 서브를 섞어서 */
-.seal-screen { display: flex; flex-direction: column; align-items: center; text-align: center; }
+/* 봉투 (지침 §15) — 크림 종이에 서브색이 옅게 배고, 안감은 서브색. 색은 모두 --env-tint(= colors.point)에서 */
+.seal-screen { display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; min-height: calc(100dvh - 230px); }
 .seal-eyebrow { color: var(--strong); margin-bottom: 34px; }
-.env-stage { cursor: pointer; padding: 120px 0 10px; margin-top: -90px; outline: none; }
-.env-stage:focus-visible .env { box-shadow: 0 0 0 3px var(--strong-soft); }
+.env-stage { cursor: pointer; padding: 150px 0 14px; margin-top: -24px; outline: none; -webkit-tap-highlight-color: transparent; }
+.env-stage:focus-visible { outline: 2px solid var(--strong-soft); outline-offset: 10px; border-radius: 10px; }
 .env {
-  --env-body: #f3e7da; --env-flap: #f3e3d5; --env-line: #f0dac9;
-  position: relative; width: min(78vw, 320px); aspect-ratio: 3 / 2; perspective: 900px;
-  filter: drop-shadow(0 18px 26px rgba(90, 50, 30, 0.18));
+  --env-tint: #e3a587;
+  --env-paper: #f3e9de;
+  --env-paper: color-mix(in srgb, #f6efe6 90%, var(--env-tint));
+  --env-side: color-mix(in srgb, var(--env-paper) 92%, #4a3324);
+  --env-bottom: color-mix(in srgb, var(--env-paper) 97%, #4a3324);
+  --env-flap: color-mix(in srgb, var(--env-paper) 96%, #ffffff);
+  --env-seam: rgba(74, 51, 36, 0.16);
+  --env-liner: color-mix(in srgb, var(--env-tint) 78%, #1c2229);
+  position: relative; width: min(84vw, 380px); aspect-ratio: 3 / 2; perspective: 1100px;
+  filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.42)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22));
 }
-.env svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.env svg path { fill: none; stroke: #e8c7b1; stroke-width: 1px; }
-.env-back { position: absolute; inset: 0; background: var(--env-body); border: 1px solid #e8c7b1; border-radius: 4px; z-index: 1; }
+.env svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+.env-back {
+  position: absolute; inset: 0; z-index: 1; border-radius: 5px; background-color: var(--env-liner);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0) 60%);
+}
 .env-card {
-  position: absolute; left: 27%; width: 46%; aspect-ratio: 4 / 5; bottom: 8%;
-  background: var(--surface); border: 1px solid var(--paper-line); border-radius: 3px; z-index: 3;
-  background-image: repeating-linear-gradient(180deg, transparent 0 14px, rgba(43, 38, 32, 0.07) 14px 15px);
-  background-clip: padding-box; box-shadow: 0 2px 6px rgba(90, 50, 30, 0.08);
+  position: absolute; left: 27%; width: 46%; aspect-ratio: 4 / 5; bottom: 7%;
+  border-radius: 4px; overflow: hidden; z-index: var(--z0, 2); transform: rotate(var(--r0, 0deg));
+  background: var(--env-card, #26303a); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
-.env-card::before { content: ""; position: absolute; left: 14%; top: 12%; width: 30%; height: 2px; background: var(--point); }
-.env-front { position: absolute; inset: 0; z-index: 4; background: var(--env-body); clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); border-radius: 4px; }
-.env-flap { position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 5; background: var(--env-flap); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; transform: rotateX(0deg); backface-visibility: visible; }
+.env-card canvas { display: block; width: 100%; height: 100%; }
+.env .c1 { --r0: -3.5deg; --z0: 2; }
+.env .c2 { --r0: 0deg; --z0: 4; }
+.env .c3 { --r0: 3.5deg; --z0: 3; }
+.env-front { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.env-front .f-side { fill: var(--env-side); stroke: var(--env-seam); stroke-width: 1px; }
+.env-front .f-right { fill: color-mix(in srgb, var(--env-side) 96%, #000); }
+.env-front .f-bottom { fill: var(--env-bottom); stroke: var(--env-seam); stroke-width: 1px; }
+.env-front svg { filter: drop-shadow(0 -1px 1.5px rgba(74, 51, 36, 0.12)); border-radius: 5px; }
+.env-flap {
+  position: absolute; left: 0; right: 0; top: 0; height: 56%; z-index: 6;
+  transform-origin: 50% 0; transform: rotateX(0deg); transform-style: preserve-3d;
+}
+.env-flap svg { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.env-flap .flap-out { filter: drop-shadow(0 3px 3px rgba(74, 51, 36, 0.2)); }
+.env-flap .flap-in { transform: rotateX(180deg); }
+.env-flap .f-flap { fill: var(--env-flap); stroke: var(--env-seam); stroke-width: 1px; }
+.env-flap .f-flap-in { fill: var(--env-liner); }
 .env-seal {
-  position: absolute; left: 50%; top: 58%; width: 26%; aspect-ratio: 1; z-index: 6; transform: translate(-50%, -50%);
-  border-radius: 50%; background: var(--strong); border: 2px solid var(--point);
-  display: flex; align-items: center; justify-content: center; color: var(--on-strong); --obj-accent: var(--on-strong);
-  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(90, 50, 30, 0.25);
+  position: absolute; left: 50%; top: 56%; width: 31%; aspect-ratio: 1; z-index: 9;
+  transform: translate(-50%, -50%);
 }
-.seal-obj { width: 60%; height: 60%; }
-.seal-obj .st { opacity: 1 !important; }
-/* 봉인: 카드 세 장이 차례로 들어가고(0.9s, 간격 0.25s) → 덮개 닫힘(0.5s) → 밀랍 도장 쾅(0.35s) (모션 ⑦) */
+.seal-wax { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 3px rgba(40, 14, 4, 0.38)) drop-shadow(0 1px 1px rgba(40, 14, 4, 0.3)); }
+
+/* 기다림: 카드 양식이 그려질 때까지 덮개는 열려 있고 카드 · 도장은 숨는다 */
+.env.waiting .env-flap { transform: rotateX(180deg); z-index: 1; }
+.env.waiting .env-card, .env.waiting .env-seal { opacity: 0; }
+/* 봉인: 카드 세 장이 차례로 들어가고(0.9s, 간격 0.25s) → 덮개 닫힘(0.5s) → 밀랍 도장이 눌린다(0.5s) (모션 ⑦) */
 .env.sealing .env-card { animation: cardIn 0.9s var(--ease-paper) both; }
 .env.sealing .c1 { animation-delay: 0.2s; }
-.env.sealing .c2 { animation-delay: 0.45s; }
-.env.sealing .c3 { animation-delay: 0.7s; }
-@keyframes cardIn { 0% { opacity: 0; transform: translateY(-150%); } 25% { opacity: 1; } 100% { opacity: 1; transform: none; } }
-.env.sealing .env-flap { animation: flapClose 0.5s var(--ease-out) 1.65s both; }
-@keyframes flapClose { 0% { transform: rotateX(180deg); z-index: 2; } 49% { z-index: 2; } 50% { z-index: 5; } 100% { transform: rotateX(0deg); z-index: 5; } }
-.env.sealing .env-seal { animation: stamp 0.35s cubic-bezier(.3, 1.6, .5, 1) 2.2s both; }
-@keyframes stamp { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); } 60% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); } 80% { transform: translate(-50%, -50%) scale(0.96); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-/* 개봉: 도장이 떨어지고 → 덮개가 열리고 → 카드가 부채꼴로 */
-.env.opening .env-seal { animation: unstamp 0.3s ease both; }
-@keyframes unstamp { to { opacity: 0; transform: translate(-50%, -50%) scale(0.7); } }
+.env.sealing .c2 { animation-delay: 0.7s; }
+.env.sealing .c3 { animation-delay: 0.45s; }
+@keyframes cardIn { 0% { opacity: 0; transform: translateY(-150%) rotate(var(--r0, 0deg)); } 25% { opacity: 1; } 100% { opacity: 1; transform: rotate(var(--r0, 0deg)); } }
+.env.sealing .env-flap { animation: flapClose 0.55s var(--ease-out) 1.7s both; }
+@keyframes flapClose { 0% { transform: rotateX(180deg); z-index: 1; } 49% { z-index: 1; } 50% { z-index: 6; } 100% { transform: rotateX(0deg); z-index: 6; } }
+.env.sealing .env-seal { animation: stamp 0.5s cubic-bezier(.3, 1.4, .5, 1) 2.3s both; }
+@keyframes stamp {
+  0% { opacity: 0; transform: translate(-50%, -64%) scale(1.45); }
+  45% { opacity: 1; transform: translate(-50%, -50%) scale(1.04, 0.94); }
+  70% { transform: translate(-50%, -50%) scale(0.98, 1.02); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+/* 개봉: 도장이 들리고 → 덮개가 열리고 → 카드가 부채꼴로 */
+.env.opening .env-seal { animation: unstamp 0.35s ease both; }
+@keyframes unstamp { to { opacity: 0; transform: translate(-50%, -66%) scale(1.12); } }
 .env.opening .env-flap { animation: flapOpen 0.5s var(--ease-out) 0.25s both; }
-@keyframes flapOpen { 0% { transform: rotateX(0deg); z-index: 5; } 50% { z-index: 5; } 51% { z-index: 2; } 100% { transform: rotateX(180deg); z-index: 2; } }
+@keyframes flapOpen { 0% { transform: rotateX(0deg); z-index: 6; } 50% { z-index: 6; } 51% { z-index: 1; } 100% { transform: rotateX(180deg); z-index: 1; } }
 .env.opening .env-card { animation: fanOut 0.9s var(--ease-paper) 0.7s both; }
-.env.opening .c1 { --r: -14deg; --x: -38%; }
-.env.opening .c2 { --r: 0deg; --x: 0%; }
-.env.opening .c3 { --r: 14deg; --x: 38%; }
-@keyframes fanOut { to { transform: translate(var(--x), -78%) rotate(var(--r)); z-index: 7; } }
-.seal-to { margin: 26px 0 6px; font-size: 1.05rem; font-weight: 500; color: var(--ink); }
+.env.opening .c1 { --r: -13deg; --x: -42%; --z: 7; }
+.env.opening .c2 { --r: 0deg; --x: 0%; --z: 8; }
+.env.opening .c3 { --r: 13deg; --x: 42%; --z: 7; }
+@keyframes fanOut { to { transform: translate(var(--x), -74%) rotate(var(--r)); z-index: var(--z, 7); } }
+.seal-to { margin: 30px 0 6px; font-size: 1.05rem; font-weight: 500; color: var(--ink); }
 .seal-hint { margin: 0; font-size: 0.88rem; color: var(--ink-faint); font-weight: 300; }
 
 /* 카드 덱 뷰어 */
@@ -497,8 +532,8 @@ body.is-done {
 .track::-webkit-scrollbar { display: none; }
 .track img {
   flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 5; display: block;
-  scroll-snap-align: center; border-radius: 6px; border: 1px solid var(--line);
-  box-shadow: 0 12px 32px rgba(15, 25, 35, 0.16);
+  scroll-snap-align: center; border-radius: 6px; border: 1px solid rgba(246, 240, 230, 0.16);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
   -webkit-touch-callout: default; user-select: none;
 }
 .track.fan-in img:first-child { animation: deckIn 0.8s var(--ease-paper) both; }
@@ -527,5 +562,5 @@ body.is-done {
   .w, .fade-in, .rise, .draw, .sec-num.enter, .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
   .obj .st-draw, .obj .st-ink { stroke-dashoffset: 0 !important; }
   .kw::after { transform: none !important; }
-  .env .env-seal { opacity: 1; }
+  .env .env-seal, .env .env-card { opacity: 1; }
 }

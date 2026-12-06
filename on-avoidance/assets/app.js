@@ -671,7 +671,7 @@
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") to.focus(); });
     to.addEventListener("keydown", function (e) { if (e.key === "Enter") make(); });
     function make() { state.name = input.value.trim(); state.to = to.value.trim(); state.opened = false; save(); go(idx + 1); }
-    setProgress(0.98);
+    paintMain();
 
     app.appendChild(progress([n("span", { text: "봉투에 담기" })], Math.round((idx / LAST) * 100)));
     app.appendChild(n("div", { class: "qblock fade-up" }, [
@@ -692,6 +692,37 @@
     if (state.to) return state.to;
     return (state.name ? state.name + "의 토론 로그" : "나의 토론 로그") + (R.date ? " · " + R.date : "");
   }
+  // 마무리(인증샷 다음 이름 · 봉인 · 카드 덱)는 그날의 메인 컬러 한 색 위에서 (지침 §15)
+  function paintMain() {
+    root.style.setProperty("--p", "1");
+    root.style.setProperty("--tone-point", (R.colors && R.colors.point) || "#e3a587");
+    paintSky(hexRgb((R.colors && R.colors.main) || "#26303a"));
+  }
+  // 봉투에 들어가는 카드 세 장 = 실제로 저장될 카드 양식(답은 비운 채): 첫 질문 · 표지 · 마지막 질문
+  var tplJob = null, tplSig = "";
+  function templateCards() {
+    var sig = JSON.stringify([state.answers, state.metrics, state.name, state.to]);
+    if (tplJob && tplSig === sig) return tplJob;
+    tplSig = sig;
+    tplJob = EgoCards.build(R, {}, state.name, PAL, { drawing: mineList(NQ), to: state.to }).then(function (cards) {
+      return [cards[1], cards[0], cards[cards.length - 1]].map(function (cd) {
+        var c = document.createElement("canvas");
+        c.width = 540; c.height = 675;
+        var x = c.getContext("2d");
+        x.imageSmoothingQuality = "high";
+        x.drawImage(cd.canvas, 0, 0, c.width, c.height);
+        return c;
+      });
+    });
+    tplJob.catch(function () { tplJob = null; });
+    return tplJob;
+  }
+  function cloneCanvas(src) {
+    var c = document.createElement("canvas");
+    c.width = src.width; c.height = src.height;
+    c.getContext("2d").drawImage(src, 0, 0);
+    return c;
+  }
   var deckJob = null, deckSig = "";
   function buildDeck() {
     var sig = JSON.stringify([state.answers, state.metrics, state.name, state.to]);
@@ -708,33 +739,46 @@
   }
 
   function renderDone() {
-    setProgress(1);
+    paintMain();
     if (state.opened) return renderDeck();
     renderSeal(false);
   }
 
+  // 봉투: 크림 종이(서브색이 아주 옅게 밴다) · 날개 세 장이 겹친 앞면 · 덮개 · 입체 밀랍 도장
   function envelope(sealed) {
-    var drawing = PPDraw.svg({ list: mineList(NQ), cls: "seal-obj" });
     var V = "http://www.w3.org/2000/svg";
-    function lineSvg(d) {
-      var s = document.createElementNS(V, "svg");
-      s.setAttribute("viewBox", "0 0 100 100"); s.setAttribute("preserveAspectRatio", "none"); s.setAttribute("aria-hidden", "true");
-      var p = document.createElementNS(V, "path");
-      p.setAttribute("d", d); p.setAttribute("vector-effect", "non-scaling-stroke");
-      s.appendChild(p); return s;
+    function sv(tag, attrs, kids) {
+      var e = document.createElementNS(V, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      (kids || []).forEach(function (c) { e.appendChild(c); });
+      return e;
     }
-    var env = n("div", { class: "env" + (sealed ? " sealed" : " sealing") }, [
-      n("div", { class: "env-back" }),
-      n("div", { class: "env-flap" }, [lineSvg("M0 0 L50 100 L100 0")]),
-      n("div", { class: "env-card c1" }), n("div", { class: "env-card c2" }), n("div", { class: "env-card c3" }),
-      n("div", { class: "env-front" }, [lineSvg("M0 0 L50 56 L100 0")]),
-      n("div", { class: "env-seal" }, [drawing])
-    ]);
+    function shape(points, cls) {
+      return sv("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" },
+        points.map(function (p, i) { return sv("polygon", { points: p, class: cls[i], "vector-effect": "non-scaling-stroke" }); }));
+    }
+    var front = shape(["0,0 49,55 0,100", "100,0 51,55 100,100", "0,100 50,47 100,100"], ["f-side", "f-side f-right", "f-bottom"]);
+    // 덮개: 바깥면은 종이, 뒤집히면 안감이 보인다
+    var flapOut = shape(["0,0 100,0 50,100"], ["f-flap"]), flapIn = shape(["0,100 100,100 50,0"], ["f-flap-in"]);
+    flapOut.setAttribute("class", "flap-out"); flapIn.setAttribute("class", "flap-in");
+    var wax = PPSeal.render(mineList(NQ), {
+      point: (R.colors && R.colors.point) || "#b8924a", size: 420,
+      seed: PPDraw.hash(R.title + "|" + (state.name || "")) || 7, cls: "seal-wax"
+    });
+    var cards = [1, 2, 3].map(function (i) { return n("div", { class: "env-card c" + i }); });
+    var env = n("div", { class: "env" + (sealed ? " sealed" : " waiting"), style: "--env-tint:" + ((R.colors && R.colors.point) || "#b8924a") + ";--env-card:" + PAL.bg },
+      [n("div", { class: "env-back" })].concat(cards, [
+        n("div", { class: "env-front" }, [front]),
+        n("div", { class: "env-flap" }, [flapOut, flapIn]),
+        n("div", { class: "env-seal" }, [wax])
+      ]));
+    env.cards = cards;
     return env;
   }
 
   function renderSeal(again) {
     document.body.classList.add("is-done");
+    paintMain();
     var instant = REDUCED || again || seen.seal;
     seen.seal = true;
     buildDeck(); // 봉투를 보는 사이에 카드를 미리 만든다
@@ -750,12 +794,24 @@
       n("button", { class: "btn-back", text: "← 답 고치기", onclick: function () { go(FIRST_Q); } }),
       n("span", { class: "spacer" })
     ]));
+    // 실제 카드 양식을 봉투 속 카드 자리에 넣고, 준비되면(늦어도 2.5초 뒤) 봉인을 시작한다
+    var started = instant;
+    function begin() {
+      if (started) return; started = true;
+      env.classList.remove("waiting"); env.classList.add("sealing");
+    }
+    templateCards().then(function (list) {
+      env.cards.forEach(function (slot, i) { if (list[i]) slot.appendChild(cloneCanvas(list[i])); });
+      begin();
+    }).catch(begin);
+    if (!instant) setTimeout(begin, 2500);
+
     var opening = false;
     function open() {
       if (opening) return; opening = true;
       state.opened = true; save();
       if (REDUCED) { paint(renderDeck); return; }
-      env.classList.remove("sealing", "sealed");
+      env.classList.remove("sealing", "sealed", "waiting");
       env.classList.add("opening");
       setTimeout(function () { paint(renderDeck); }, 1700);
     }
@@ -765,6 +821,7 @@
 
   function renderDeck() {
     document.body.classList.add("is-done");
+    paintMain();
     var notice = kakaoNotice();
     if (notice) app.appendChild(notice);
     app.appendChild(n("p", { class: "kicker fade-up", text: state.name ? state.name + " 님" : MAST }));
@@ -807,7 +864,7 @@
     });
   }
   function renderFullExport() {
-    setProgress(1);
+    paintMain();
     document.body.classList.add("is-done");
     app.appendChild(n("p", { class: "kicker fade-up", text: "관리자" }));
     app.appendChild(n("p", { class: "lead fade-up", text: "발제문 전체 카드" }));
