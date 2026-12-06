@@ -1,0 +1,176 @@
+{
+  "title": "회피와 화해",
+  "date": "2026.12.06",
+  "colors": {
+    "main": "#26303a",
+    "point": "#e3a587"
+  },
+  "intro": {
+    "coreLabel": "핵심 질문",
+    "coreQuestionLines": [
+      "나는 무엇을, 왜 피해 왔을까.",
+      "그리고 나를 헤아려 본 만큼,",
+      "나를 피해 간 너도",
+      "헤아릴 수 있을까."
+    ],
+    "sub": "정답도, 잘 말할 필요도 없어요. 말하고 싶은 만큼만 적고, 나누고 싶은 만큼만 나눠요. 오늘은 나의 회피를 먼저 들여다보고, 그 시선으로 다른 사람의 마음도 헤아려 봐요. 나로 말미암아 너를 이해하는 자리예요."
+  },
+  "object": {
+    "name": "마주 놓인 찻잔 두 개",
+    "strokes": [
+      "M30 104 L90 104 L84 142 Q82 152 70 152 L50 152 Q38 152 36 142 Z",
+      "M32 114 Q18 114 20 126 Q22 136 35 134",
+      "M12 160 Q53 170 96 160",
+      "M110 104 L170 104 L164 142 Q162 152 150 152 L130 152 Q118 152 116 142 Z",
+      "M168 114 Q182 114 180 126 Q178 136 165 134 M104 160 Q147 170 188 160",
+      "M60 96 C54 84 66 76 60 64 C56 54 74 46 100 38 M140 96 C146 84 134 76 140 64 C144 54 126 46 100 38"
+    ]
+  },
+  "materialNote": "다른 분들이 답변을 작성할 때까지 함께 기다려주시면 감사하겠습니다!",
+  "questions": [
+    {
+      "text": "'**회피**'를 오직 당신만의 언어로 정의한다면, 무엇이라 말하겠어요?",
+      "short": "나만의 회피 이미지",
+      "hint": "(이미지, 색깔, 소리, 한 문장 — 어떤 형태든 좋아요.)",
+      "fields": [
+        {
+          "label": "① 나에게 회피란",
+          "placeholder": "회피란 …"
+        },
+        {
+          "label": "② 그렇게 떠올린 이유"
+        }
+      ],
+      "material": {
+        "img": "materials/q1.jpg",
+        "txt": "materials/q1.txt",
+        "credit": {
+          "text": "Alessio Lin 「Misty path」 · CC0 · Unsplash / Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Misty_path_(Unsplash).jpg"
+        }
+      }
+    },
+    {
+      "text": "떠오르는 나의 **회피** 경험 한 가지를 적어 볼까요?",
+      "short": "나의 회피 경험",
+      "hint": "(크든 작든, 지금 먼저 떠오르는 것이면 충분해요. 말할 수 있는 만큼만 적어도 괜찮아요.)",
+      "fields": [
+        {
+          "label": "① 그때 나는 무엇을 피했나요?"
+        },
+        {
+          "label": "② 그때 나는 왜 그랬을까요?",
+          "placeholder": "그때의 나로서는 …"
+        }
+      ],
+      "material": {
+        "img": "materials/q2.jpg",
+        "txt": "materials/q2.txt",
+        "credit": {
+          "text": "Diana Feil 「Ballerina」 · CC0 · Unsplash / Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Ballerina_(Unsplash).jpg"
+        }
+      }
+    },
+    {
+      "text": "Q2의 회피를 지금 돌아보면, 당신은 그것을 어떻게 **느끼고** 있나요?",
+      "short": "나는 나의 회피를 어떻게 느끼나",
+      "hint": "(아쉬움, 안도, 부끄러움, 담담함, 아무렇지 않음 — 어떤 감각이든 고치지 말고 그대로 적어 주세요.)",
+      "fields": [
+        {
+          "label": "① 지금 그 회피를 떠올리면 드는 감각"
+        },
+        {
+          "label": "② 그 회피를 하나의 이미지로 그려 본다면, 어떤 모습이 떠오르나요?",
+          "placeholder": "이를테면 … 같은 모습"
+        }
+      ],
+      "material": {
+        "img": "materials/q3.jpg",
+        "txt": "materials/q3.txt",
+        "credit": {
+          "text": "Krzysztof Popławski 「Staw Borki, Katowice」 · CC BY-SA 4.0 · Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Staw_Borki,_Katowice.jpg"
+        }
+      }
+    },
+    {
+      "text": "이번엔 반대로, 누군가 당신을 혹은 당신과의 무언가를 **피했던** 경험 한 가지를 떠올려 볼까요?",
+      "short": "누군가의 회피를 겪은 경험",
+      "hint": "(그때 나는 어떻게 했는지도 함께 적어 주세요. 따져 물었든, 그냥 넘어갔든, 나중에 풀었든 괜찮아요.)",
+      "fields": [
+        {
+          "label": "① 누가 무엇을 피했고, 그때 나는 어떻게 했나요?"
+        },
+        {
+          "label": "② 그 사람은 왜 그랬을까요?",
+          "placeholder": "어쩌면 그 사람은 …"
+        }
+      ],
+      "material": {
+        "img": "materials/q4.jpg",
+        "txt": "materials/q4.txt",
+        "credit": {
+          "text": "StephenWright 「People with umbrellas in the United Kingdom」 · CC BY-SA 3.0 · Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:People_with_umbrellas_in_the_United_Kingdom.jpg"
+        }
+      }
+    },
+    {
+      "text": "그 사람의 회피에서 나의 회피와 **닮은** 점이 보인다면, 어디인가요?",
+      "short": "그 사람의 회피 속 나의 얼굴",
+      "hint": "(닮은 점이 없어 보여도 괜찮아요. 다른 점이 보였다면 그것도 적어 주세요.)",
+      "fields": [
+        {
+          "label": "① 닮은 점 또는 다른 점"
+        },
+        {
+          "label": "② 그때 그 사람의 자리에 내가 서 있었다면, 나는 어떻게 했을 것 같나요?",
+          "placeholder": "아마 나라면 …"
+        }
+      ],
+      "material": {
+        "img": "materials/q5.jpg",
+        "txt": "materials/q5.txt",
+        "credit": {
+          "text": "Joshua Ness 「Coffee Talks」 · CC0 · Unsplash / Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Coffee_Talks_(Unsplash).jpg"
+        }
+      }
+    },
+    {
+      "text": "오늘 다듬어진 **철학** 한 줄은 무엇인가요?",
+      "short": "오늘의 철학 한 줄",
+      "finale": true,
+      "fields": [
+        {
+          "label": "① 철학 한 줄",
+          "placeholder": "이번 시간을 통해 내가 만든 나의 한 문장"
+        },
+        {
+          "label": "② 모두에게 또는 나에게 던지고 싶은 이어지는 질문 하나"
+        }
+      ],
+      "material": {
+        "img": "materials/q6.jpg",
+        "txt": "materials/q6.txt",
+        "credit": {
+          "text": "Jules Verne Times Two 「Convento da Penha de França wrapped in fog at sunrise」 · CC BY-SA 4.0 · Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Convento_de_Nossa_Senhora_da_Penha_de_Fran%C3%A7a_wrapped_in_fog_at_sunrise,_Lisbon,_Portugal_julesvernex2.jpg"
+        }
+      }
+    }
+  ],
+  "photo": {
+    "label": "오늘의 질문",
+    "lines": [
+      "나는 무엇을, 왜 피해 왔을까.",
+      "그리고 나를 헤아려 본 만큼,",
+      "나를 피해 간 너도",
+      "헤아릴 수 있을까."
+    ]
+  },
+  "closing": {
+    "text": "이것으로 에고너츠\n《회피와 화해》 토론을\n마치겠습니다!\n함께 자리해주셔서 감사합니다!"
+  }
+}

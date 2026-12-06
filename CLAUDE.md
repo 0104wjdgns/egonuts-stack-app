@@ -16,8 +16,9 @@
 |---|---|---|
 | `/` | 고독과 상실 | 루트가 발제문. 설정은 `rounds/solitude/` |
 | `/on-death/` | 죽음에 관하여 | 폴더 독립 복사본 |
-| `/on-suffering/` | 고통과 의미 | 폴더 독립 복사본 · **현행 UX 기준 템플릿** |
+| `/on-suffering/` | 고통과 의미 | 폴더 독립 복사본 · 3세대 |
 | `/on-kindness/` | 친절과 용기 | 폴더 독립 복사본 |
+| `/on-avoidance/` | 회피와 화해 | 폴더 독립 복사본 · **4세대 + 인증샷 화면 = 현행 기준 템플릿** |
 | `/selflove/` | 사랑과 이기심 | 옛 단독 프로젝트 편입 · DB 없음 |
 
 라이브: https://egonuts-stack-app.vercel.app/
@@ -32,6 +33,7 @@ flowchart LR
   V --> B["/on-death/"]
   V --> C["/on-suffering/"]
   V --> K["/on-kindness/"]
+  V --> AV["/on-avoidance/"]
   V --> D["/selflove/"]
   V --> E["/on-slug/  새 주제"]
 ```
@@ -53,7 +55,7 @@ flowchart LR
 
 ## 4. 새 주제 레시피
 
-1. **템플릿 복사** — 최신 UX가 반영된 `on-suffering/` → `on-<slug>/`.
+1. **템플릿 복사** — 최신 회차 `on-avoidance/`(4세대 + 인증샷 화면) → `on-<slug>/`. 디자인 수치는 바탕화면 `에고너츠_웹발제문_디자인지침.md`를 따른다.
 2. **경로 치환** — `index.html`의 CSS/JS/og:url/og:image, `app.js`의 `BASE`·`STORE_KEY`·`ADMIN_KEY`.
 3. **`round.json` 작성**
    - `title`, `date`, `colors` `{ main, point, ink?, strong? }`
@@ -61,7 +63,8 @@ flowchart LR
    - `source`, `materialNote`, `imageCredit`
    - `questions[]`: `text`, `short`, `hint?`, `fields?`, `material` `{ img, txt }` 또는 `{ source }`, `finale?`
    - `closing.text`, `closing.books?`
-4. **`materials/`** — 질문별 텍스트·이미지. txt 규칙: 첫 줄 제목, `"` 인용, `—` 출처, `**굵게**`, `§` 파트.
+4. **`materials/`** — 질문별 텍스트·이미지. txt 규칙: 첫 줄 제목, `"` 인용, `—` 출처, `**굵게**`, `§` 파트. 책이 없으면 격언 한 줄(`“격언”` / `— 사람 · 『출처』`). 사진은 무료 이미지 사이트(Commons · Unsplash 등)에서 질문·격언에 맞게 골라 1400px JPEG + `material.credit` + `materials/CREDITS.md` (지침 §18).
+   - **인증샷 화면** — `round.json`에 `photo` `{ label, lines }`를 넣으면 6번 자료 다음에 생긴다 (지침 §17).
 5. **SKY 스톱** — `app.js`의 `SKY`를 주제 딥색 → point → `#f6f0e6` 6~7스톱으로. 표지 `--cover-bg`, 어두운 구간 금빛(`body.dark`의 `--strong/--point`), `body.mid` 색, 크림 바탕 글자색(`body`의 `--strong`), 완료 `is-done` 그라데이션(`style.css`)도 같은 계열로.
    - **대비 확인 필수:** 각 화면의 진행도(질문 `0.1 + 0.9·(i/(N-1))·0.92`, 자료 +0.04)에서 바탕색을 계산해 본문·흐린 글·포인트 글자가 4.5:1 이상인지 본다. 중간 밝기 색(흰 글자도 검은 글자도 대비가 모자란 구간)은 화면이 걸리지 않는 진행도 사이에 몰아 둔다. 질문 수가 바뀌면 다시 계산한다.
    - 질문 번호 FLIP은 `.sec-num` 글자 크기로 잰다. 줄 전체(`.sec`)로 재면 휴대폰에서 커지지 않는다.
@@ -77,7 +80,7 @@ slug: 소문자 케밥 (`on-grief`, `on-hope`). 기존 폴더명 스타일을 �
 - 질문은 **직관적**. 읽고 "어쩌라고?"가 나오지 않게.
 - 제안자의 의도·배경을 존중하고, 질문끼리 겹치지 않게.
 - 형식 감각: `N_소주제` + `Q.` (화면에서는 큰 번호 + 질문문).
-- 마지막은 **오직 나만의 이어지는 질문** (`finale` / 동등).
+- 마지막(Q6)은 고정: **오늘 다듬어진 철학 한 줄** ① 철학 한 줄 ② 이어지는 질문 하나 (`finale`).
 - 목표는 합의가 아니라 **사고의 폭을 넓히는 것**.
 - 인용은 짧고 바로 와닿게. 카드에 넣을 때는 **인용 + `사람 · 책` 한 줄**. 출처 검증.
 
