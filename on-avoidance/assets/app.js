@@ -137,7 +137,6 @@
     });
   }
   function fmt(s) { return escapeHtml(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
-  function kwHtml(s) { return escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<span class="kw">$1</span>'); }
   function plain(s) { return String(s || "").replace(/\*\*(.+?)\*\*/g, "$1"); }
   function lines(s) { return escapeHtml(s).replace(/\n/g, "<br/>"); }
   function url(p) { return /^(https?:)?\//.test(p) ? p : BASE + p; }
@@ -389,8 +388,17 @@
     if (text) {
       var words = text.split(/\s+/);
       var step = Math.min(0.05, 1.4 / words.length);
+      // 강조 **…**가 띄어쓰기를 넘어도(예: **어두운 얼굴**) 낱말마다 이어서 칠한다
+      var inKw = false;
+      function wordHtml(w) {
+        return w.split("**").map(function (part, pi) {
+          if (pi > 0) inKw = !inKw;
+          if (!part) return "";
+          return inKw ? '<span class="kw">' + escapeHtml(part) + "</span>" : escapeHtml(part);
+        }).join("");
+      }
       words.forEach(function (w, i) {
-        qText.appendChild(delay(n("span", { class: "w", html: kwHtml(w) }), w0 + i * step));
+        qText.appendChild(delay(n("span", { class: "w", html: wordHtml(w) }), w0 + i * step));
         if (i < words.length - 1) qText.appendChild(document.createTextNode(" "));
       });
       afterWords = w0 + words.length * step + 0.25;
@@ -768,8 +776,10 @@
     var cards = [1, 2, 3].map(function (i) { return n("div", { class: "env-card c" + i }); });
     var env = n("div", { class: "env" + (sealed ? " sealed" : " waiting"), style: "--env-tint:" + ((R.colors && R.colors.point) || "#b8924a") + ";--env-card:" + PAL.bg },
       [n("div", { class: "env-back" })].concat(cards, [
-        n("div", { class: "env-front" }, [front]),
-        n("div", { class: "env-flap" }, [flapOut, flapIn]),
+        n("div", { class: "env-front" }, [front, n("div", { class: "env-tex env-tex-front" })]),
+        n("div", { class: "env-flap" }, [flapOut, flapIn,
+          n("p", { class: "env-mark", text: "EgoNuts" }),
+          n("div", { class: "env-tex env-tex-flap" })]),
         n("div", { class: "env-seal" }, [wax])
       ]));
     env.cards = cards;

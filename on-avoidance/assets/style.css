@@ -449,8 +449,8 @@ body.is-done::before {
 .env-stage:focus-visible { outline: 2px solid var(--strong-soft); outline-offset: 10px; border-radius: 10px; }
 .env {
   --env-tint: #e3a587;
-  --env-paper: #f3e9de;
-  --env-paper: color-mix(in srgb, #f6efe6 90%, var(--env-tint));
+  --env-paper: #ede5da;
+  --env-paper: color-mix(in srgb, #efe9de 95%, var(--env-tint)); /* 상아빛 코튼지 — 서브색은 5%만 */
   --env-side: color-mix(in srgb, var(--env-paper) 92%, #4a3324);
   --env-bottom: color-mix(in srgb, var(--env-paper) 97%, #4a3324);
   --env-flap: color-mix(in srgb, var(--env-paper) 96%, #ffffff);
@@ -489,6 +489,24 @@ body.is-done::before {
 .env-flap .flap-in { transform: rotateX(180deg); }
 .env-flap .f-flap { fill: var(--env-flap); stroke: var(--env-seam); stroke-width: 1px; }
 .env-flap .f-flap-in { fill: var(--env-liner); }
+/* 코튼지 결 — 울퉁불퉁한 면을 왼쪽 위 빛으로 칠한 무늬를 종이 면에만 곱해 얹는다 */
+.env-tex {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.5;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='p' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='5' seed='7' stitchTiles='stitch'/><feColorMatrix type='luminanceToAlpha'/><feDiffuseLighting surfaceScale='3.2' lighting-color='white'><feDistantLight azimuth='225' elevation='58'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+  background-size: 220px 220px;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.env-tex-front { clip-path: polygon(0 0, 45.8% 51.4%, 50% 47%, 54.2% 51.4%, 100% 0, 100% 100%, 0 100%); border-radius: 5px; }
+.env-tex-flap { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+/* 덮개 위쪽 양각 글자 — 종이와 같은 색, 왼쪽 위는 밝게 오른쪽 아래는 그늘지게 */
+.env-mark {
+  position: absolute; left: 0; right: 0; top: 17%; margin: 0; text-align: center; pointer-events: none;
+  font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500;
+  font-size: calc(min(84vw, 380px) * 0.058); letter-spacing: 0.06em; padding-left: 0.06em; top: 13%;
+  color: var(--env-flap);
+  text-shadow: -0.6px -0.6px 0 rgba(255, 255, 255, 0.95), 0.7px 0.8px 0.6px rgba(74, 51, 36, 0.38), 1.4px 1.6px 2px rgba(74, 51, 36, 0.14);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
 .env-seal {
   position: absolute; left: 50%; top: 56%; width: 31%; aspect-ratio: 1; z-index: 9;
   transform: translate(-50%, -50%);
