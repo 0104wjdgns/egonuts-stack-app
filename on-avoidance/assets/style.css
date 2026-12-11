@@ -567,6 +567,13 @@ body.is-done::before {
 .actions button.primary { border-color: var(--strong-soft); color: var(--strong); }
 .actions button.wide { grid-column: 1 / -1; }
 .actions-status { min-height: 1.4em; font-size: 0.88rem; color: var(--ink-soft); font-weight: 300; margin: 12px 0 0; text-align: center; }
+/* 카드 묶음 머리: 나만의 철학카드 · 아포리즘 카드 */
+.deck-head { margin: 40px 0 0; }
+.deck-title { margin: 0; font-size: 1.22rem; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); position: relative; padding-bottom: 12px; }
+.deck-title::after { content: ""; position: absolute; left: 0; bottom: 0; width: 36px; height: 2px; background: var(--point); }
+.deck-desc { margin: 10px 0 0; font-size: 0.9rem; font-weight: 300; color: var(--ink-soft); }
+.deck-head + .viewer { margin-top: 20px; }
+.point-rule.deck-gap { margin: 44px 0 6px; }
 .closing { font-size: clamp(1.05rem, 3vw, 1.24rem); font-weight: 500; line-height: 1.75; color: var(--ink); margin: 18px 0 6px; }
 .closing--end { word-break: keep-all; text-wrap: balance; text-align: center; margin: 8px auto 32px; max-width: 30rem; font-size: 1.15rem; line-height: 1.8; }
 

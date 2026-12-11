@@ -1,11 +1,11 @@
 /* ============================================================
    에고너츠 — 카드 덱 렌더러 (4:5, 1080×1350) · 「회피와 화해」 회차 폴더
-   표지 겸 목차 1장(내 그림 · 받는 이 줄) + 질문마다 1장. 캔버스에 직접 그린다
+   나만의 철학카드: 표지 겸 목차 1장(내 그림 · 받는 이 줄) + 질문 화면을 옮긴 카드
+   아포리즘 카드: 참고 페이지(그림 · 격언 · 출처)를 옮긴 카드. 캔버스에 직접 그린다
    숫자 · 라틴 글자는 Cormorant Garamond 이탤릭, 한글은 Noto Serif KR (지침 §7 · §14)
    (웹폰트를 그대로 쓰므로 캡처 라이브러리의 폰트 누락 문제가 없다).
    - 답이 길면 글자를 단계적으로 줄이고, 최소 크기에서도 넘치면
      그 질문만 '이어서' 페이지로 나눈다.
-   - finale: true 질문은 답을 가운데 크게 놓는 마무리 카드.
    ============================================================ */
 (function () {
   "use strict";
@@ -90,6 +90,7 @@
     g.addColorStop(1, p.bgDeep);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
+    paintGrain(ctx, 0.07);
     ctx.strokeStyle = p.dark ? p.line : p.pointSoft;   // 흰 바탕에서는 카드 테두리를 금빛 가는 선으로
     ctx.lineWidth = 2;
     ctx.strokeRect(44, 44, W - 88, H - 88);
@@ -146,6 +147,8 @@
     return function draw(ctx, p, page, total) {
       background(ctx, p);
       mastLine(ctx, p, R, PX, TOP);
+      var lg = tintedLogo(p.strong, LOGO_S * 2);
+      if (lg) { ctx.globalAlpha = 0.85; ctx.drawImage(lg, W - PX - LOGO_S, TOP - 10 - LOGO_S / 2, LOGO_S, LOGO_S); ctx.globalAlpha = 1; }
 
       if (DRAW && window.PPDraw) {
         PPDraw.canvas(ctx, extra.drawing, (W - DRAW) / 2, TOP + 34, DRAW, { ink: p.ink, accent: p.point });
@@ -190,39 +193,7 @@
     };
   }
 
-  // --- 질문 카드 ---
-  function bodyRows(ctx, q, qi, answers, s) {
-    var fields = q.fields || [{}];
-    var rows = [];
-    var ansW = W - 2 * PX - 34, lh = Math.round(s * 1.72);
-    var ls = Math.round(s * 0.78), llh = Math.round(ls * 1.5);
-    // 격언이 있는 질문: 답 위에 격언 한 줄 + 출처
-    if (q.quote) {
-      var qs = Math.round(s * 0.82), qlh = Math.round(qs * 1.6);
-      ctx.font = font(400, qs);
-      wrap(ctx, "“" + q.quote.text + "”", W - 2 * PX - 28).forEach(function (l) { rows.push({ kind: "quote", text: l, s: qs, h: qlh }); });
-      if (q.quote.by) {
-        ctx.font = font(400, Math.round(s * 0.62));
-        rows.push({ kind: "text", text: "— " + q.quote.by, s: Math.round(s * 0.62), h: Math.round(s * 1.1), color: "inkSoft", align: "right" });
-      }
-      rows.push({ kind: "gap", h: Math.round(s * 0.9) });
-    }
-    fields.forEach(function (f, fi) {
-      if (fi > 0) rows.push({ kind: "gap", h: Math.round(s * 1.15) });
-      if (f.label) {
-        ctx.font = font(500, ls);
-        wrap(ctx, f.label, W - 2 * PX).forEach(function (l) { rows.push({ kind: "label", text: l, s: ls, h: llh }); });
-        rows.push({ kind: "gap", h: Math.round(s * 0.45) });
-      }
-      var a = (answers[fieldName(q, qi, fi)] || "").trim();
-      ctx.font = font(400, s);
-      if (!a) { rows.push({ kind: "ans", text: "—", empty: true, s: s, h: lh }); return; }
-      wrap(ctx, a, ansW).forEach(function (l) {
-        rows.push({ kind: "ans", text: l, s: s, h: l === "" ? Math.round(lh * 0.5) : lh });
-      });
-    });
-    return rows;
-  }
+  // --- 질문 머리 (관리자용 발제문 덱이 쓴다) ---
   function rowsHeight(rows) { return rows.reduce(function (a, r) { return a + r.h; }, 0); }
 
   function questionHeader(ctx, q, qi) {
@@ -245,76 +216,6 @@
       else runs.push({ on: on, t: chars[i] });
     }
     runs.forEach(function (r) { ctx.fillStyle = r.on ? accent : base; ctx.fillText(r.t, x, y); x += ctx.measureText(r.t).width; });
-  }
-
-  function questionPages(ctx, R, q, qi, answers, name) {
-    var head = questionHeader(ctx, q, qi);
-    var footLeft = R.title + (name ? " · " + name : "");
-    var pages = [];
-    var avail = BODY_BOTTOM - head.bodyTop;
-
-    // 마무리 카드: 답을 가운데 크게
-    if (q.finale && (q.fields || [{}]).length === 1) {
-      var a = (answers[fieldName(q, qi, 0)] || "").trim();
-      var fin = null;
-      [56, 50, 45, 41, 37, 34].some(function (s) {
-        ctx.font = font(500, s);
-        var lines = a ? wrap(ctx, a, W - 2 * PX - 40) : ["—"];
-        var lh = Math.round(s * 1.6);
-        if (lines.length * lh + 90 <= avail) { fin = { s: s, lh: lh, lines: lines }; return true; }
-        return false;
-      });
-      if (fin) {
-        pages.push(function (ctx, p, page, total) {
-          drawQuestionTop(ctx, p, q, qi, head, false);
-          var blockH = fin.lines.length * fin.lh;
-          var y0 = head.bodyTop + (avail - blockH) / 2 + 20;
-          ctx.fillStyle = p.point;
-          ctx.fillRect(W / 2 - 24, y0 - 56, 48, 2);
-          ctx.font = font(500, fin.s);
-          ctx.fillStyle = a ? p.ink : p.inkFaint;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          fin.lines.forEach(function (l, i) { ctx.fillText(l, W / 2, y0 + i * fin.lh + fin.lh / 2); });
-          ctx.textAlign = "left";
-          ctx.textBaseline = "alphabetic";
-          footer(ctx, p, footLeft, page, total);
-        });
-        return pages;
-      }
-    }
-
-    // 일반 카드: 글자 크기 맞추기 → 그래도 넘치면 페이지 나누기
-    var rows, s;
-    var fits = [38, 35, 32, 30, 28].some(function (size) {
-      s = size;
-      rows = bodyRows(ctx, q, qi, answers, size);
-      return rowsHeight(rows) <= avail;
-    });
-    var chunks = [];
-    if (fits) chunks.push(rows);
-    else {
-      // 어차피 나눌 거라면 읽기 좋은 크기로 나눈다
-      rows = bodyRows(ctx, q, qi, answers, 32);
-      var contTop = TOP + 96, cur = [], used = 0, limit = avail;
-      rows.forEach(function (r) {
-        if (!cur.length && r.kind === "gap") return;
-        if (used + r.h > limit && cur.length) {
-          chunks.push(cur); cur = []; used = 0; limit = BODY_BOTTOM - contTop;
-          if (r.kind === "gap") return;
-        }
-        cur.push(r); used += r.h;
-      });
-      if (cur.length) chunks.push(cur);
-    }
-    chunks.forEach(function (chunk, ci) {
-      pages.push(function (ctx, p, page, total) {
-        var y = drawQuestionTop(ctx, p, q, qi, head, ci > 0);
-        drawRows(ctx, p, chunk, y);
-        footer(ctx, p, footLeft, page, total);
-      });
-    });
-    return pages;
   }
 
   function drawQuestionTop(ctx, p, q, qi, head, cont) {
@@ -381,6 +282,412 @@
     ctx.textBaseline = "alphabetic";
   }
 
+  // ============================================================
+  // 나만의 철학카드 — 질문 화면을 그대로 옮긴 카드
+  // 위: 질문 n / N · 진행선 · 로고 / 큰 번호(Cormorant 이탤릭) + 소제목, 오른쪽에 내 그림
+  // 서브색 짧은 선 → 질문(핵심 낱말 강조색 + 형광 띠) → 부연 → ①② 라벨과 크림 답 칸
+  // ============================================================
+  var CW = W - 2 * PX;
+  var SURFACE = "#fffcf7", PAPER_INK = "#2b2620", PAPER_FAINT = "rgba(43, 38, 32, 0.68)";
+  var SCRIPT_BASE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, "");
+  var LOGO = null, GRAIN = null;
+
+  function loadLogo() {
+    if (LOGO) return Promise.resolve();
+    return new Promise(function (res) {
+      var im = new Image();
+      im.onload = function () { LOGO = im; res(); };
+      im.onerror = function () { res(); };
+      im.src = SCRIPT_BASE + "logo.png";
+    });
+  }
+  // 로고를 한 색으로 (페이지의 mask와 같은 모양)
+  function tintedLogo(color, size) {
+    if (!LOGO) return null;
+    var c = document.createElement("canvas");
+    c.width = c.height = size;
+    var x = c.getContext("2d");
+    var r = Math.min(size / LOGO.naturalWidth, size / LOGO.naturalHeight);
+    var w = LOGO.naturalWidth * r, h = LOGO.naturalHeight * r;
+    x.drawImage(LOGO, (size - w) / 2, (size - h) / 2, w, h);
+    x.globalCompositeOperation = "source-in";
+    x.fillStyle = color;
+    x.fillRect(0, 0, size, size);
+    return c;
+  }
+  // 고운 입자 (페이지 바탕의 노이즈와 같은 결)
+  function grainTile() {
+    if (GRAIN) return GRAIN;
+    var c = document.createElement("canvas");
+    c.width = c.height = 240;
+    var x = c.getContext("2d"), d = x.createImageData(240, 240), seed = 7;
+    for (var i = 0; i < d.data.length; i += 4) {
+      seed = (seed * 16807) % 2147483647;
+      var v = Math.round((seed / 2147483647) * 255);
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255;
+    }
+    x.putImageData(d, 0, 0);
+    GRAIN = c;
+    return c;
+  }
+  function paintGrain(ctx, alpha, mode, x, y, w, h) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = mode || "overlay";
+    ctx.fillStyle = ctx.createPattern(grainTile(), "repeat");
+    ctx.fillRect(x || 0, y || 0, w || W, h || H);
+    ctx.restore();
+  }
+  function alpha(hex, a) {
+    var v = [1, 3, 5].map(function (i) { return parseInt(String(hex).substr(i, 2), 16); });
+    return "rgba(" + v.join(", ") + ", " + a + ")";
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // 맨 위 줄: [질문 2 / 6] ——진행선—— [로고]   (parts: [{t, lat}])
+  var TOPY = 128, LOGO_S = 86;
+  function topRow(ctx, p, parts, frac, color) {
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    var x = PX;
+    parts.forEach(function (pt) {
+      ctx.fillStyle = color || p.inkSoft;
+      if (pt.lat) { ctx.font = latFont(500, 34); x += spaced(ctx, pt.t, x, TOPY + 2, 3); }
+      else { ctx.font = font(pt.w || 400, 28); ctx.fillText(pt.t, x, TOPY); x += ctx.measureText(pt.t).width; }
+    });
+    var lx = W - PX - LOGO_S, x0 = x + 30, x1 = lx - 28;
+    if (frac != null && x1 - x0 > 40) {
+      ctx.fillStyle = p.line;
+      ctx.fillRect(x0, TOPY - 1, x1 - x0, 2);
+      ctx.fillStyle = p.point;
+      ctx.fillRect(x0, TOPY - 1.5, Math.max(6, (x1 - x0) * frac), 3);
+    }
+    var lg = tintedLogo(p.strong, LOGO_S * 2);
+    if (lg) { ctx.globalAlpha = 0.85; ctx.drawImage(lg, lx, TOPY - LOGO_S / 2, LOGO_S, LOGO_S); ctx.globalAlpha = 1; }
+    ctx.textBaseline = "alphabetic";
+  }
+
+  // 카드 몸통 줄 만들기. k = 글자 배율
+  function philRows(ctx, q, qi, answers, k) {
+    var rows = [], fields = q.fields || [{}];
+    var qs = Math.round(54 * k), hs = Math.round(29 * k), ls = Math.round(30 * k), as = Math.round(33 * k);
+    function textRow(text, s, w, color, lh) {
+      ctx.font = font(w, s);
+      wrap(ctx, text, CW).forEach(function (l) { rows.push({ kind: "text", text: l, s: s, w: w, color: color, h: Math.round(s * lh) }); });
+    }
+    if (q.lead) { textRow(q.lead, hs, 300, "inkSoft", 1.7); rows.push({ kind: "gap", h: Math.round(26 * k) }); }
+    ctx.font = font(500, qs);
+    var raw = (q.text || "").trim(), text = plainText(raw);
+    var lines = text ? wrap(ctx, text, CW) : ["질문 " + (qi + 1)];
+    var kw = kwRanges(raw), cur = 0;
+    lines.forEach(function (l) {
+      var at = text.indexOf(l, cur);
+      if (at >= 0) cur = at + l.length;
+      rows.push({ kind: "qline", text: l, start: at, kw: kw, s: qs, h: Math.round(qs * 1.5), empty: !text });
+    });
+    if (q.hint) { rows.push({ kind: "gap", h: Math.round(30 * k) }); textRow(q.hint, hs, 300, "inkSoft", 1.72); }
+    var pad = Math.round(30 * k), alh = Math.round(as * 1.7);
+    fields.forEach(function (f, fi) {
+      rows.push({ kind: "gap", h: Math.round((fi ? 40 : 46) * k) });
+      if (f.label) { textRow(f.label, ls, 400, "inkSoft", 1.55); rows.push({ kind: "gap", h: Math.round(14 * k) }); }
+      var a = (answers[fieldName(q, qi, fi)] || "").trim();
+      rows.push({ kind: "boxTop", h: pad, f: fi });
+      if (!a) { rows.push({ kind: "ans", text: "", s: as, h: alh, f: fi }, { kind: "ans", text: "", s: as, h: alh, f: fi }); }
+      else {
+        ctx.font = font(400, as);
+        wrap(ctx, a, CW - 80).forEach(function (l) { rows.push({ kind: "ans", text: l, s: as, h: l === "" ? Math.round(alh * 0.5) : alh, f: fi }); });
+      }
+      rows.push({ kind: "boxBot", h: pad, f: fi });
+    });
+    return rows;
+  }
+
+  // 그리기: 먼저 크림 답 칸들을 깔고, 그 위에 글자
+  function drawPhilRows(ctx, p, rows, y0) {
+    var y = y0, boxes = [], open = null;
+    rows.forEach(function (r) {
+      if ((r.kind === "boxTop" || r.kind === "ans") && !open) open = { y: y };
+      if (r.kind === "boxBot" && open) { boxes.push({ y: open.y, h: y + r.h - open.y }); open = null; }
+      y += r.h;
+    });
+    if (open) boxes.push({ y: open.y, h: y - open.y });
+    boxes.forEach(function (b) {
+      ctx.fillStyle = SURFACE;
+      roundRect(ctx, PX, b.y, CW, b.h, 26);
+      ctx.fill();
+    });
+    y = y0;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    rows.forEach(function (r) {
+      var mid = y + r.h / 2;
+      if (r.kind === "qline") {
+        ctx.font = font(500, r.s);
+        var chars = Array.from(r.text), runs = [];
+        chars.forEach(function (ch, i) {
+          var pos = r.start + i, on = r.start >= 0 && r.kw.some(function (g) { return pos >= g[0] && pos < g[1]; });
+          if (runs.length && runs[runs.length - 1].on === on) runs[runs.length - 1].t += ch;
+          else runs.push({ on: on, t: ch });
+        });
+        var x = PX;
+        runs.forEach(function (run) {
+          var w = ctx.measureText(run.t).width;
+          if (run.on) {
+            ctx.fillStyle = alpha(p.point, 0.35);
+            ctx.fillRect(x - r.s * 0.04, mid + r.s * 0.04, w + r.s * 0.08, r.s * 0.38);
+          }
+          ctx.fillStyle = r.empty ? p.inkFaint : run.on ? p.strong : p.ink;
+          ctx.fillText(run.t, x, mid);
+          x += w;
+        });
+      } else if (r.kind === "text") {
+        ctx.font = font(r.w, r.s);
+        ctx.fillStyle = p[r.color] || p.ink;
+        ctx.fillText(r.text, PX, mid);
+      } else if (r.kind === "ans" && r.text) {
+        ctx.font = font(400, r.s);
+        ctx.fillStyle = PAPER_INK;
+        ctx.fillText(r.text, PX + 40, mid);
+      }
+      y += r.h;
+    });
+    ctx.textBaseline = "alphabetic";
+  }
+
+  function philHeader(ctx, p, R, q, qi, cont, drawing) {
+    var nq = R.questions.length;
+    topRow(ctx, p, [{ t: "질문 " }, { t: (qi + 1) + " / " + nq, lat: true }], (qi + 1) / nq);
+    var numS = cont ? 104 : 172, base = cont ? 300 : 352;
+    ctx.font = latFont(300, numS);
+    ctx.fillStyle = p.strong;
+    ctx.textAlign = "left";
+    var nw = spaced(ctx, (qi < 9 ? "0" : "") + (qi + 1), PX - 4, base, 2);
+    var label = (cont ? "이어서" : (q.short || "")).trim();
+    var dr = drawing && drawing.length && window.PPDraw ? 188 : 0;
+    if (label) {
+      ctx.font = font(500, cont ? 34 : 42);
+      ctx.fillStyle = p.ink;
+      ctx.fillText(ellipsize(ctx, label, W - 2 * PX - nw - 40 - dr), PX + nw + 28, base - (cont ? 8 : 14));
+    }
+    if (dr && !cont) {
+      var list = drawing.slice(0, qi + 1).map(function (st, i) {
+        return { d: st.d, w: st.w, op: i === qi ? 1 : (st.op == null ? 1 : st.op) * 0.75, last: i === qi };
+      });
+      PPDraw.canvas(ctx, list, W - PX - dr, base - 150, dr, { ink: p.inkSoft, accent: p.point });
+    }
+    ctx.fillStyle = p.point;
+    ctx.fillRect(PX, base + (cont ? 34 : 48), cont ? 72 : 100, 4);
+    return base + (cont ? 92 : 124);
+  }
+
+  function philPages(ctx, R, q, qi, answers, name, drawing) {
+    var footLeft = R.title + (name ? " · " + name : "");
+    var top = 352 + 124, avail = BODY_BOTTOM - top;
+    var rows = null;
+    [1, 0.92, 0.85, 0.78].some(function (k) {
+      var r = philRows(ctx, q, qi, answers, k);
+      if (rowsHeight(r) <= avail) { rows = r; return true; }
+      return false;
+    });
+    var chunks = [];
+    if (rows) chunks.push(rows);
+    else {
+      // 어차피 나눌 거라면 읽기 좋은 크기로 나눈다 (답 칸은 쪽을 넘어가며 이어진다)
+      // 답 칸 한가운데서 쪽이 바뀌면, 이 쪽 칸은 아래 여백으로 닫고 다음 쪽 칸은 위 여백으로 연다
+      var all = philRows(ctx, q, qi, answers, 0.88), cur = [], used = 0, limit = avail, box = null;
+      all.forEach(function (r) {
+        if (!cur.length && r.kind === "gap") return;
+        var need = r.h + (box && r.kind === "ans" ? box.h : 0);
+        if (used + need > limit && cur.length) {
+          if (box && r.kind !== "boxTop") cur.push({ kind: "boxBot", h: box.h, f: box.f });
+          chunks.push(cur); cur = []; used = 0; limit = BODY_BOTTOM - (300 + 92);
+          if (r.kind === "gap") return;
+          if (box && r.kind === "ans") { cur.push({ kind: "boxTop", h: box.h, f: box.f }); used += box.h; }
+        }
+        if (r.kind === "boxTop") box = { h: r.h, f: r.f };
+        if (r.kind === "boxBot") box = null;
+        cur.push(r); used += r.h;
+      });
+      if (cur.length) chunks.push(cur);
+    }
+    return chunks.map(function (chunk, ci) {
+      return function (ctx, p, page, total) {
+        background(ctx, p);
+        var y = philHeader(ctx, p, R, q, qi, ci > 0, drawing);
+        drawPhilRows(ctx, p, chunk, y);
+        footer(ctx, p, footLeft, page, total);
+      };
+    });
+  }
+
+  // ============================================================
+  // 아포리즘 카드 — 참고 페이지를 그대로: 크림 종이 위 그림 + 격언 + 출처
+  // mat: { parsed: {title, pre, blocks}, img }
+  // ============================================================
+  function aphorismPage(ctx, R, q, qi, mat, paperStrong) {
+    var nq = R.questions.length, m = q.material || {};
+    var mLabel = m.label || (m.source ? "함께 읽은 책" : "곁에 두는 참고");
+    var X0 = 80, PW = W - 160, PAD = 72, BAR = 36;
+    var TX = X0 + PAD, TW = PW - 2 * PAD;
+    var TOP0 = 196, BOT = H - 146;
+    var credit = m.credit && m.credit.text ? m.credit.text : "";
+    var blocks = (mat.parsed && mat.parsed.blocks) || [];
+    var L = null;
+    [42, 39, 36, 33, 30].some(function (s) {
+      var rows = [];
+      if (mat.parsed && mat.parsed.title) {
+        ctx.font = font(600, Math.round(s * 1.05));
+        wrap(ctx, mat.parsed.title, TW).forEach(function (l) { rows.push({ k: "title", t: l, s: Math.round(s * 1.05), h: Math.round(s * 1.6) }); });
+        rows.push({ k: "gap", h: 20 });
+      }
+      blocks.forEach(function (b) {
+        if (b.t === "quote") {
+          ctx.font = font(400, s);
+          wrap(ctx, plainText(b.text), TW - BAR).forEach(function (l, i, a) { rows.push({ k: "quote", t: l, s: s, h: Math.round(s * 1.85), first: i === 0, lastq: i === a.length - 1 }); });
+          rows.push({ k: "gap", h: Math.round(s * 0.5) });
+        } else if (b.t === "cite") {
+          var cs = Math.round(s * 0.68);
+          ctx.font = font(400, cs);
+          wrap(ctx, "— " + b.text, TW).forEach(function (l) { rows.push({ k: "cite", t: l, s: cs, h: Math.round(cs * 1.7) }); });
+          rows.push({ k: "gap", h: Math.round(s * 0.7) });
+        } else if (b.t === "saying") {
+          ctx.font = font(400, s);
+          wrap(ctx, b.text, TW).forEach(function (l) { rows.push({ k: "p", t: l, s: s, h: Math.round(s * 1.8) }); });
+          var bs = Math.round(s * 0.68);
+          rows.push({ k: "cite", t: "— " + b.by, s: bs, h: Math.round(bs * 1.7) });
+          rows.push({ k: "gap", h: Math.round(s * 0.7) });
+        } else {
+          var ps = Math.round(s * 0.82);
+          ctx.font = font(b.t === "back" ? 500 : 400, ps);
+          wrap(ctx, plainText(b.text), TW).forEach(function (l) { rows.push({ k: "p", t: l, s: ps, w: b.t === "back" ? 500 : 400, h: Math.round(ps * 1.85) }); });
+          rows.push({ k: "gap", h: Math.round(s * 0.5) });
+        }
+      });
+      while (rows.length && rows[rows.length - 1].k === "gap") rows.pop();
+      var cr = [];
+      if (credit) {
+        ctx.font = font(300, 21);
+        cr = clampLines(ctx, wrap(ctx, credit, TW), 2, TW);
+      }
+      var textH = 62 + rowsHeight(rows) + (cr.length ? 34 + cr.length * 34 : 0) + 56;
+      var room = BOT - TOP0 - textH;
+      var imgH = mat.img ? Math.min(660, room) : 0;
+      if (!mat.img || imgH >= 360 || s === 30) { L = { rows: rows, cr: cr, textH: textH, imgH: Math.max(0, imgH) }; return true; }
+      return false;
+    });
+    var paperH = L.imgH + L.textH;
+    var top = TOP0 + Math.max(0, (BOT - TOP0 - paperH) / 2);
+
+    return function (ctx, p, page, total) {
+      background(ctx, p);
+      topRow(ctx, p, [{ t: "질문 ", w: 500 }, { t: String(qi + 1), lat: true }, { t: " · " + mLabel, w: 500 }], (qi + 1) / nq, p.strong);
+
+      // 종이: 그림자 → 크림 면 → 그림(위 모서리만 둥글게) → 종이 결
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.42)";
+      ctx.shadowBlur = 70;
+      ctx.shadowOffsetY = 34;
+      ctx.fillStyle = SURFACE;
+      roundRect(ctx, X0, top, PW, paperH, 50);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      roundRect(ctx, X0, top, PW, paperH, 50);
+      ctx.clip();
+      paintGrain(ctx, 0.05, "multiply", X0, top, PW, paperH);
+      if (mat.img && L.imgH) {
+        var iw = mat.img.naturalWidth, ih = mat.img.naturalHeight;
+        var sc = Math.max(PW / iw, L.imgH / ih), sw = PW / sc, sh = L.imgH / sc;
+        var sx = (iw - sw) / 2, sy = Math.max(0, Math.min(ih - sh, (ih - sh) * 0.35));
+        ctx.drawImage(mat.img, sx, sy, sw, sh, X0, top, PW, L.imgH);
+      }
+      ctx.restore();
+      ctx.strokeStyle = "#e6dccb";
+      ctx.lineWidth = 2;
+      roundRect(ctx, X0 + 1, top + 1, PW - 2, paperH - 2, 49);
+      ctx.stroke();
+      if (L.imgH) {
+        var g = ctx.createLinearGradient(X0, 0, X0 + PW, 0);
+        g.addColorStop(0, alpha(p.point, 0));
+        g.addColorStop(0.18, p.pointSoft);
+        g.addColorStop(0.82, p.pointSoft);
+        g.addColorStop(1, alpha(p.point, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(X0, top + L.imgH, PW, 2);
+      }
+
+      // 글
+      var y = top + L.imgH + 62, qStart = null;
+      ctx.textBaseline = "middle";
+      L.rows.forEach(function (r) {
+        var mid = y + r.h / 2;
+        if (r.k === "quote") {
+          if (r.first) qStart = y;
+          ctx.font = font(400, r.s);
+          ctx.fillStyle = PAPER_INK;
+          ctx.textAlign = "left";
+          ctx.fillText(r.t, TX + BAR, mid);
+          if (r.lastq && qStart != null) { ctx.fillStyle = p.point; ctx.fillRect(TX, qStart + 4, 3, y + r.h - qStart - 8); qStart = null; }
+        } else if (r.k === "cite") {
+          ctx.font = font(400, r.s);
+          ctx.fillStyle = paperStrong;
+          ctx.textAlign = "right";
+          ctx.fillText(r.t, TX + TW, mid);
+        } else if (r.k === "title" || r.k === "p") {
+          ctx.font = font(r.k === "title" ? 600 : (r.w || 400), r.s);
+          ctx.fillStyle = PAPER_INK;
+          ctx.textAlign = "left";
+          ctx.fillText(r.t, TX, mid);
+        }
+        y += r.h;
+      });
+      if (L.cr.length) {
+        y += 34;
+        ctx.font = font(300, 21);
+        ctx.fillStyle = PAPER_FAINT;
+        ctx.textAlign = "right";
+        L.cr.forEach(function (l) { ctx.fillText(l, TX + TW, y + 17); y += 34; });
+      }
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      footer(ctx, p, R.title + " · 아포리즘", page, total);
+    };
+  }
+
+  // mats: 질문 순서대로 { parsed, img } (자료가 없으면 null) → [{ canvas, label }]
+  function buildAphorisms(R, mats, palette, extra) {
+    extra = extra || {};
+    var texts = [R.title, "질문 곁에 두는 참고 함께 읽은 책 아포리즘"];
+    R.questions.forEach(function (q, qi) {
+      var mat = mats[qi];
+      if (mat && mat.parsed) texts.push(mat.parsed.title || "", mat.parsed.blocks.map(function (b) { return b.text + " " + (b.by || ""); }).join(" "));
+      if (q.material && q.material.credit) texts.push(q.material.credit.text || "");
+    });
+    return Promise.all([loadFonts(texts), loadLogo()]).then(function () {
+      var scratch = document.createElement("canvas").getContext("2d");
+      var pages = [];
+      R.questions.forEach(function (q, qi) {
+        var mat = mats[qi];
+        if (!mat || !mat.parsed || !mat.parsed.blocks.length) return;
+        pages.push({ label: (qi + 1 < 10 ? "0" : "") + (qi + 1) + "_아포리즘", draw: aphorismPage(scratch, R, q, qi, mat, extra.paperStrong || palette.strong) });
+      });
+      return pages.map(function (pg, i) {
+        var c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        pg.draw(c.getContext("2d"), palette, i + 1, pages.length);
+        return { canvas: c, label: pg.label };
+      });
+    });
+  }
+
   // --- 폰트 준비: 카드에 쓰일 글자의 웹폰트 조각을 미리 받아 둔다 ---
   function loadFonts(texts) {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
@@ -405,11 +712,11 @@
       texts.push(plainText(q.text), q.short || "", q.quote ? q.quote.text + q.quote.by : "");
       (q.fields || [{}]).forEach(function (f, fi) { texts.push(f.label || "", answers[fieldName(q, qi, fi)] || ""); });
     });
-    return loadFonts(texts).then(function () {
+    return Promise.all([loadFonts(texts), loadLogo()]).then(function () {
       var scratch = document.createElement("canvas").getContext("2d");
       var pages = [{ label: "00_표지", draw: coverPage(scratch, R, name, null, extra) }];
       R.questions.forEach(function (q, qi) {
-        var qp = questionPages(scratch, R, q, qi, answers, name);
+        var qp = philPages(scratch, R, q, qi, answers, name, extra.drawing);
         qp.forEach(function (draw, k) {
           var num = (qi + 1 < 10 ? "0" : "") + (qi + 1);
           pages.push({ label: num + "_Q" + (qi + 1) + (k ? "-" + (k + 1) : ""), draw: draw });
@@ -427,7 +734,6 @@
   // ============================================================
   // 발제문 전체 덱 (관리자용): 표지 + 질문 카드(답 없이) + 참고 자료 카드
   // ============================================================
-  var CW = W - 2 * PX;
   function plain(s) { return String(s || "").replace(/\*\*(.+?)\*\*/g, "$1"); }
   function textRows(ctx, rows, text, s, opt) {
     opt = opt || {};
@@ -592,5 +898,5 @@
     });
   }
 
-  window.EgoCards = { build: build, buildFull: buildFull, fieldName: fieldName, W: W, H: H };
+  window.EgoCards = { build: build, buildAphorisms: buildAphorisms, buildFull: buildFull, fieldName: fieldName, W: W, H: H };
 })();

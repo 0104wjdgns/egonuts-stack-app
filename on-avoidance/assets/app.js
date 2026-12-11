@@ -731,19 +731,39 @@
     c.getContext("2d").drawImage(src, 0, 0);
     return c;
   }
+  function deckBase() {
+    return "egonuts_" + EgoExport.safeName(R.title) + (state.name ? "_" + EgoExport.safeName(state.name) : "");
+  }
   var deckJob = null, deckSig = "";
   function buildDeck() {
     var sig = JSON.stringify([state.answers, state.metrics, state.name, state.to]);
     if (deckJob && deckSig === sig) return deckJob;
     deckSig = sig;
-    var base = "egonuts_" + EgoExport.safeName(R.title) + (state.name ? "_" + EgoExport.safeName(state.name) : "");
     deckJob = EgoCards.build(R, state.answers, state.name, PAL, { drawing: mineList(NQ), to: state.to }).then(function (cards) {
-      return EgoExport.images(cards, base).then(function (imgs) {
-        return EgoExport.pdf(cards, base).catch(function (e) { return e; }).then(function (pdf) { return { imgs: imgs, pdf: pdf }; });
-      });
+      return EgoExport.images(cards, deckBase() + "_철학카드");
     });
     deckJob.catch(function () { deckJob = null; });
     return deckJob;
+  }
+  // 아포리즘 카드: 참고 페이지(그림 · 격언 · 출처)를 한 장씩. 답과 상관없어 한 번만 만든다
+  var aphJob = null;
+  function paperStrong() {
+    var probe = n("article", { class: "paper", style: "position:absolute;visibility:hidden" });
+    document.body.appendChild(probe);
+    var c = getComputedStyle(probe).getPropertyValue("--strong").trim();
+    probe.remove();
+    return c || PAL.strong;
+  }
+  function buildAphorismDeck() {
+    if (aphJob) return aphJob;
+    var ps = paperStrong();
+    aphJob = loadMats().then(function (list) {
+      return EgoCards.buildAphorisms(R, list, PAL, { paperStrong: ps });
+    }).then(function (cards) {
+      return EgoExport.images(cards, "egonuts_" + EgoExport.safeName(R.title) + "_아포리즘");
+    });
+    aphJob.catch(function () { aphJob = null; });
+    return aphJob;
   }
 
   function renderDone() {
@@ -791,7 +811,7 @@
     paintMain();
     var instant = REDUCED || again || seen.seal;
     seen.seal = true;
-    buildDeck(); // 봉투를 보는 사이에 카드를 미리 만든다
+    buildDeck(); buildAphorismDeck(); // 봉투를 보는 사이에 카드를 미리 만든다
     var env = envelope(instant);
     var stage = n("div", { class: "env-stage", role: "button", tabindex: "0", "aria-label": "봉투 열기" }, [env]);
     app.appendChild(n("div", { class: "seal-screen" }, [
@@ -836,15 +856,33 @@
     if (notice) app.appendChild(notice);
     app.appendChild(n("p", { class: "kicker fade-up", text: state.name ? state.name + " 님" : MAST }));
     app.appendChild(n("p", { class: "lead fade-up", text: "나의 토론 로그" }));
-    app.appendChild(n("p", { class: "sub fade-up", text: "카드를 넘겨 보고, 저장하거나 나에게 보내 보세요." }));
+    app.appendChild(n("p", { class: "sub fade-up", text: "카드를 넘겨 보고, 사진으로 받거나 카카오톡으로 보내 보세요." }));
 
-    var viewer = n("div", { class: "viewer fade-up" }, [n("p", { class: "m-loading", text: "카드를 만드는 중…" })]);
-    var actions = n("div", { class: "actions" });
-    var status = n("p", { class: "actions-status" });
-    app.appendChild(viewer);
-    app.appendChild(n("p", { class: "hand-note fade-up", text: "이 그림은 당신이 쓴 답의 길이와 머문 시간, 고쳐 쓴 흔적으로 그려졌어요." }));
-    app.appendChild(actions);
-    app.appendChild(status);
+    // 묶음 하나 = 제목 · 카드 넘겨보기 · 받기 버튼 두 개
+    function deckSection(title, desc, job, fan, note, name) {
+      var viewer = n("div", { class: "viewer fade-up" }, [n("p", { class: "m-loading", text: "카드를 만드는 중…" })]);
+      var actions = n("div", { class: "actions" });
+      var status = n("p", { class: "actions-status" });
+      app.appendChild(n("div", { class: "deck-head fade-up" }, [
+        n("h2", { class: "deck-title", text: title }),
+        n("p", { class: "deck-desc", text: desc })
+      ]));
+      app.appendChild(viewer);
+      if (note) app.appendChild(n("p", { class: "hand-note fade-up", text: note }));
+      app.appendChild(actions);
+      app.appendChild(status);
+      job().then(function (imgs) {
+        showViewer(viewer, imgs, fan);
+        shareActions(actions, status, imgs, name);
+      }).catch(function (e) {
+        viewer.innerHTML = "";
+        viewer.appendChild(n("p", { class: "error", text: "카드를 만들지 못했어요: " + (e && e.message ? e.message : e) }));
+      });
+    }
+    deckSection("나만의 철학카드", "내 답이 담긴 카드", buildDeck, true,
+      "이 그림은 당신이 쓴 답의 길이와 머문 시간, 고쳐 쓴 흔적으로 그려졌어요.", "나만의 철학카드");
+    app.appendChild(n("hr", { class: "point-rule deck-gap" }));
+    deckSection("아포리즘 카드", "질문마다 곁에 둔 그림과 한 문장", buildAphorismDeck, false, "", "아포리즘 카드");
 
     var closingText = (R.closing && R.closing.text) ||
       "이것으로 에고너츠 《" + R.title + "》 토론을 마치겠습니다!\n함께 자리해주셔서 감사합니다!";
@@ -854,14 +892,28 @@
     ]));
     app.appendChild(n("hr", { class: "point-rule" }));
     app.appendChild(n("p", { class: "closing closing--end fade-up", html: lines(closingText) }));
+  }
 
-    buildDeck().then(function (d) {
-      showViewer(viewer, d.imgs, true);
-      showActions(actions, status, d.imgs, d.pdf);
-    }).catch(function (e) {
-      viewer.innerHTML = "";
-      viewer.appendChild(n("p", { class: "error", text: "카드를 만들지 못했어요: " + (e && e.message ? e.message : e) }));
-    });
+  // 받기 버튼: 카톡으로 받기(휴대폰 공유 시트 → 카카오톡 '나와의 채팅') · PNG 이미지 받기
+  function shareActions(actions, status, imgs, name) {
+    actions.innerHTML = "";
+    function say(t) { status.textContent = t || ""; }
+    actions.appendChild(n("button", { class: "primary", text: "카톡으로 받기", onclick: function () {
+      say("");
+      if (EgoExport.canShare(imgs)) {
+        EgoExport.share(imgs, R.title + " · " + name).catch(function (e) {
+          if (!e || e.name !== "AbortError") say("보내지 못했어요. PNG 이미지 받기를 이용해 주세요.");
+        });
+      } else if (EgoExport.isKakao()) {
+        say("카카오톡 안에서는 보낼 수 없어요. 기본 브라우저로 연 뒤 다시 눌러 주세요.");
+      } else {
+        say("휴대폰에서 열면 카카오톡 '나와의 채팅'으로 바로 보낼 수 있어요. 여기서는 PNG 이미지로 받아 주세요.");
+      }
+    } }));
+    actions.appendChild(n("button", { text: "PNG 이미지 받기", onclick: function () {
+      say("이미지를 저장하는 중…");
+      EgoExport.downloadAll(imgs).then(function () { say(name + " " + imgs.length + "장을 저장했어요"); });
+    } }));
   }
 
   // --- 관리자: 발제문 전체(표지 · 질문 · 참고 자료)를 카드로 ---
@@ -872,6 +924,18 @@
       im.onerror = function () { resolve(null); };
       im.src = src;
     });
+  }
+  // 질문마다 자료(격언 텍스트 · 그림 · 책 표지)를 불러 둔다 → [{ parsed, img, cover } | null]
+  function loadMats() {
+    return Promise.all(QUESTIONS.map(function (q) {
+      var m = q.material;
+      if (!m) return Promise.resolve(null);
+      return Promise.all([
+        m.txt ? new Promise(function (res) { loadText(url(m.txt), function (p, err) { res(err ? null : p); }); }) : null,
+        m.img ? loadImg(url(m.img)) : null,
+        m.source && m.source.cover ? loadImg(url(m.source.cover)) : null
+      ]).then(function (r) { return { parsed: r[0], img: r[1], cover: r[2] }; });
+    }));
   }
   function renderFullExport() {
     paintMain();
@@ -890,17 +954,8 @@
       n("span", { class: "spacer" })
     ]));
 
-    var mats = QUESTIONS.map(function (q) {
-      var m = q.material;
-      if (!m) return Promise.resolve(null);
-      return Promise.all([
-        m.txt ? new Promise(function (res) { loadText(url(m.txt), function (p, err) { res(err ? null : p); }); }) : null,
-        m.img ? loadImg(url(m.img)) : null,
-        m.source && m.source.cover ? loadImg(url(m.source.cover)) : null
-      ]).then(function (r) { return { parsed: r[0], img: r[1], cover: r[2] }; });
-    });
     var base = "egonuts_" + EgoExport.safeName(R.title) + "_발제문";
-    Promise.all(mats).then(function (list) {
+    loadMats().then(function (list) {
       return EgoCards.buildFull(R, list, PAL, { drawing: baseList() });
     }).then(function (cards) {
       return EgoExport.images(cards, base).then(function (imgs) {
