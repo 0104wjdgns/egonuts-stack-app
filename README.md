@@ -4,18 +4,19 @@
 
 | 주소 | 주제 |
 |---|---|
-| `/` | 고독과 상실 |
+| `/` | 회차 목록 |
+| `/on-solitude/` | 고독과 상실 |
 | `/on-death/` | 죽음에 관하여 |
 | `/on-suffering/` | 고통과 의미 |
 | `/on-kindness/` | 친절과 용기 |
 | `/on-avoidance/` | 회피와 화해 (4세대 · 인증샷 화면) |
 | `/selflove/` | 사랑과 이기심 (옛 egonuts-selflove 편입 · DB·대시보드 제거) |
 
-각 하위 폴더는 코드를 나눠 쓰지 않는 독립 회차다. 루트(`/`)만 `rounds/solitude/` 설정을 쓴다.
+각 하위 폴더는 코드를 나눠 쓰지 않는 독립 회차다. 루트(`/`)는 회차 목록이다. 새 회차를 만들면 루트 `index.html` 목록 맨 위에 한 줄 추가한다.
 
 ---
 
-## 루트 — 고독과 상실
+## `/on-solitude/` — 고독과 상실
 
 에고너츠 「고독과 상실」 발제문 웹앱. 참가자가 질문에 답을 쓰면, 그 답이 **카드 덱(4:5)** 으로 만들어져
 PDF·이미지로 저장하거나 카카오톡 '나와의 채팅' 등으로 보낼 수 있다.
@@ -23,7 +24,7 @@ PDF·이미지로 저장하거나 카카오톡 '나와의 채팅' 등으로 보�
 
 참고 자료: 무라카미 하루키 「토니 타키타니」 · 이치카와 준 감독 영화
 
-## 폴더 구조
+## 폴더 구조 (`on-solitude/` 안)
 ```
 index.html                 발제문 앱
 assets/style.css           디자인 (세리프 · 가는 선 · 은은한 애니메이션)
@@ -40,7 +41,7 @@ rounds/solitude/
 ```
 
 ## 발제문 채우기
-`rounds/solitude/round.json` 의 `questions` 에서 질문마다:
+`on-solitude/rounds/solitude/round.json` 의 `questions` 에서 질문마다:
 
 ```jsonc
 {
@@ -63,7 +64,7 @@ rounds/solitude/
 - 포인트 색이 배경과 대비가 약하면, 버튼·번호 같은 꼭 보여야 하는 요소는 글자색으로 대신한다
 
 ## 관리자: 발제문 전체 카드 추출
-주소 끝에 `?admin=1` 을 붙여 한 번 열면 (예: `https://egonuts-stack-app.vercel.app/?admin=1`)
+주소 끝에 `?admin=1` 을 붙여 한 번 열면 (예: `https://egonuts-stack-app.vercel.app/on-solitude/?admin=1`)
 그 기기·브라우저에서 표지 아래에 **관리자 · 발제문 전체 카드 추출** 버튼이 생긴다.
 표지 · 질문(답 없이) · 참고 자료를 모두 카드로 만들어 PDF / PNG로 저장한다. 끄려면 `?admin=0`.
 서버·계정이 없는 숨김 스위치일 뿐이라, 주소를 아는 사람은 누구나 켤 수 있다 (공개 발제문 내용만 다룸).
@@ -72,4 +73,4 @@ rounds/solitude/
 ```
 python -m http.server 5178
 ```
-→ http://localhost:5178/
+→ http://localhost:5178/on-solitude/

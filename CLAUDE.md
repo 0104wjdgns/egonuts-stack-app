@@ -5,7 +5,7 @@
 ## 1. 한 줄 원칙
 
 - **카테고리 하나 = GitHub 레포 하나 = Vercel 프로젝트 하나.**
-- 주제는 **하위 폴더** (`/`, `/on-death/`, `/on-suffering/`, `/selflove/`, 앞으로 `/on-<slug>/`).
+- 주제는 **하위 폴더** (`/on-solitude/`, `/on-death/`, `/on-suffering/`, `/selflove/`, 앞으로 `/on-<slug>/`). `/`는 회차 목록.
 - 주제마다 새 레포·새 Vercel 프로젝트를 만들지 않는다.
 - 답은 **참가자 기기(localStorage)에만**. DB·Supabase 없음 (리더스클럽과 다름).
 - 경험 품질 기준은 리더스클럽 「용서」급: 잡지형 표지, 질문 모션, 종이 unfold, 진행 그라데이션, 완료 화면 폴리시, OG 필수.
@@ -14,7 +14,8 @@
 
 | 경로 | 주제 | 비고 |
 |---|---|---|
-| `/` | 고독과 상실 | 루트가 발제문. 설정은 `rounds/solitude/` |
+| `/` | 회차 목록(허브) | `index.html` + `logo.png` + `og.png`. 옛 `/?admin=`·`/?r=`는 `/on-solitude/`로 보낸다 |
+| `/on-solitude/` | 고독과 상실 | 2세대. 2026-12-25에 루트에서 옮김. 설정은 `on-solitude/rounds/solitude/` |
 | `/on-death/` | 죽음에 관하여 | 폴더 독립 복사본 |
 | `/on-suffering/` | 고통과 의미 | 폴더 독립 복사본 · 3세대 |
 | `/on-kindness/` | 친절과 용기 | 폴더 독립 복사본 |
@@ -29,7 +30,8 @@
 ```mermaid
 flowchart LR
   Repo[egonuts-stack-app] --> V[egonuts-stack-app.vercel.app]
-  V --> A["/"]
+  V --> H["/  회차 목록"]
+  V --> A["/on-solitude/"]
   V --> B["/on-death/"]
   V --> C["/on-suffering/"]
   V --> K["/on-kindness/"]
@@ -69,7 +71,7 @@ flowchart LR
    - **대비 확인 필수:** 각 화면의 진행도(질문 `0.1 + 0.9·(i/(N-1))·0.92`, 자료 +0.04)에서 바탕색을 계산해 본문·흐린 글·포인트 글자가 4.5:1 이상인지 본다. 중간 밝기 색(흰 글자도 검은 글자도 대비가 모자란 구간)은 화면이 걸리지 않는 진행도 사이에 몰아 둔다. 질문 수가 바뀌면 다시 계산한다.
    - 질문 번호 FLIP은 `.sec-num` 글자 크기로 잰다. 줄 전체(`.sec`)로 재면 휴대폰에서 커지지 않는다.
 6. **OG** — `og.png`는 메인 컬러 단색 바탕 + 회차 오브젝트를 크게(오른쪽), 왼쪽 위에 에고너츠 로고(100px, 밝은 서브색, 선 0.5px 굵게) + 머리표, 그 아래 제목·핵심 질문. 그라데이션 금지(카톡 미리보기에서 탁해짐). 다시 만들면 `og:image`에 `?v=N`.
-7. **README** 표에 행 추가. (나중에 허브 페이지가 생기면 링크.)
+7. **README** 표에 행 추가 + 허브(루트 `index.html`) 목록 **맨 위에 한 줄** 추가 (`--a` 메인색 · `--b` 서브색 · 날짜).
 8. **로컬** — `python -m http.server 5178` → `http://localhost:5178/on-<slug>/` 를 390px·데스크톱으로.
 9. **`main` 푸시** — Vercel 자동 배포. curl로 js/css/round.json/og 확인.
 
@@ -105,7 +107,7 @@ python -m http.server 5178
 | | 에고너츠 | 리더스클럽 |
 |---|---|---|
 | 레포 | `egonuts-stack-app` | `thaumazein-readersclub` |
-| 루트 | 발제문(고독과 상실) | 허브 목차 |
+| 루트 | 허브 목차 (회차 순) | 허브 목차 (기수 → 달) |
 | 저장 | localStorage + 카드 덱 | Supabase + 이름 선택 |
 | 완료 | 내 답 카드 PNG/PDF | 제출 인원 점 + plusN |
 | api/ | 없음 | `count` · `responses` (service key는 Vercel env) |
